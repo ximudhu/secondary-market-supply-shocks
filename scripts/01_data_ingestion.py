@@ -143,7 +143,7 @@ def ingest() -> None:
     pre_dedup = len(master)
 
     # Global dedup on item_id — same listing can appear across multiple export
-    # batches; keeping first preserves the earliest-scraped record.
+    # batches; keeping first preserves the earliest-exported record.
     master = master.drop_duplicates(subset=["item_id"], keep="first")
     duplicates_removed = pre_dedup - len(master)
 
