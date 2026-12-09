@@ -10,7 +10,7 @@ a pre-T2 baseline (mean of daily medians), and writes analysis_output.csv.
 Input  : data_clean/master_cleaned_data.csv   (439 rows, post-02b merge)
 Output : data_clean/analysis_output.csv
 
-Processing flow (§4.3 HANDOVER.md):
+Processing flow:
     Step 0  Window filter          τ ∈ [tau_T1 − 90, max_post_day]
     Step 1  Phase assignment       Phase 1 / 2 / 3
     Step 2  IQR filter             Phase 3 only (pre-T2 NEVER filtered)
@@ -49,7 +49,7 @@ ASSET_MAX_POST: dict[str, int] = {
     "asset_f_lottery_plush":      71,   # right-truncated; post clean = 6 rows
 }
 
-# Annotation for baseline quality — printed in summary, quoted in report Table 1
+# Annotation for baseline quality — printed in summary, quoted in report Table 2
 BASELINE_NOTES: dict[str, str] = {
     "asset_a_action_figure": (
         "pre = Phase1+Phase2; announce-effect contaminates baseline; "
@@ -59,8 +59,8 @@ BASELINE_NOTES: dict[str, str] = {
         "pre = Phase1+Phase2; post = 1 day only (right-truncated); low confidence"
     ),
     "asset_c_plush_mascot": (
-        "CLEANEST — T1=T2 so entire pre is Phase1 (zero announce-effect); "
-        "02b recovered 8 rows; use as pure scarcity-premium reference"
+        "pre = Phase1+Phase2 (T1 is 8 days before T2); "
+        "largest sample; 02b recovered 8 rows"
     ),
     "asset_d_holographic_badge": (
         "Phase1 ≈6 days of data; multiple badge-version caveat (§3.5)"
@@ -83,13 +83,13 @@ def assign_phase(tau: int, tau_T1: int) -> str:
     Phase 2 (expectation period)     : tau_T1 ≤ τ < 0
     Phase 3 (post-release supply shock): 0 ≤ τ ≤ max_post_day
 
-    Asset C edge case: tau_T1 = 0 → Phase 2 range [0, 0) is empty;
-    all pre-T2 rows (τ < 0) fall into Phase 1 automatically.
+    Edge case: if tau_T1 = 0 (announcement and release on the same day),
+    the Phase 2 range [0, 0) is empty and all pre-T2 rows fall into Phase 1.
     """
     if tau >= 0:
         return "Phase 3"
     elif tau >= tau_T1:
-        # For Asset C, tau_T1=0 and tau<0, so this branch is never reached
+        # If tau_T1 = 0, tau < 0 here, so this branch is never reached
         return "Phase 2"
     else:
         return "Phase 1"
@@ -221,7 +221,7 @@ def main() -> None:
     print(f"          Phase 1: [tau_T1−90, tau_T1)   pure scarcity baseline")
     print(f"          Phase 2: [tau_T1, 0)            announce→release window")
     print(f"          Phase 3: [0, max_post_day]      post-release supply shock")
-    print(f"          Asset C: tau_T1=0 → Phase2 empty; all pre-T2 = Phase1")
+    print(f"          If tau_T1=0 → Phase2 empty; all pre-T2 = Phase1")
     print(sep)
 
     df["phase"] = [
@@ -315,8 +315,8 @@ def main() -> None:
     baseline_stats["n_pre_rows"] = baseline_stats["n_pre_rows"].fillna(0).astype(int)
     baseline_stats["note"]       = baseline_stats["asset_id"].map(BASELINE_NOTES)
 
-    # ── Print baseline table (→ Report Table 1) ───────────────────────────────
-    print("\n  Per-Asset Baseline Summary  (→ Report Table 1)")
+    # ── Print baseline table (→ Report Table 2) ───────────────────────────────
+    print("\n  Per-Asset Baseline Summary  (→ Report Table 2)")
     print("  " + "─" * 80)
     hdr = f"  {'Asset ID':<32s} {'n_pre_rows':>10} {'n_pre_days':>10} {'baseline_mean':>14}"
     print(hdr)

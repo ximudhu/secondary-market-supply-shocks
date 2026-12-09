@@ -46,7 +46,7 @@ MODEL: str = "gpt-4o-mini"       # OpenAI vision-capable model (upgraded from gp
 # Hard-filter keywords: terms that UNAMBIGUOUSLY signal a mixed-character or
 # mixed-product lot. Deliberately excludes ambiguous terms like セット/まとめ/複数,
 # which also appear in legitimate single-character multi-unit listings on Mercari
-# (e.g. "孤爪研磨 3枚セット") — those are sent to the LLM for visual adjudication.
+# (e.g. "<character name> 3枚セット") — those are sent to the LLM for visual adjudication.
 BUNDLE_KEYWORDS_HARD: tuple[str, ...] = (
     "詰め合わせ", "詰合せ",   # explicit assorted lots — reliably mixed
     "アソート",                # assortment product — always mixed
